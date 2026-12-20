@@ -1,0 +1,31 @@
+/* The Ninth Bell — page frame. The game itself is drawn on one canvas:
+   a low-resolution raycast buffer scaled up, with a crisp vector HUD. */
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  background: #05070a;
+  color: #d8cdb4;
+  font-family: Georgia, "Times New Roman", serif;
+  overflow: hidden;
+}
+body {
+  background:
+    radial-gradient(1200px 600px at 50% 38%, #10151d 0%, #05070a 62%, #020304 100%);
+}
+#stage {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+#game {
+  width: min(100%, calc((100vh - 24px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  display: block;
+  background: #000;
+  border: 1px solid #2b2417;
+  box-shadow: 0 0 0 4px #0a0c10, 0 24px 80px rgba(0,0,0,.85), 0 0 90px rgba(214,164,65,.07);
+  cursor: crosshair;
+}
+#fallback { max-width: 560px; text-align: center; line-height: 1.6; }
+#fallback h1 { letter-spacing: .18em; font-weight: 400; }
