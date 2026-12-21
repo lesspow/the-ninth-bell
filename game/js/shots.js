@@ -57,7 +57,7 @@ export function applyShot(game, name) {
     game.player.angle = Math.PI + 0.06;
     game.fuses = 2; game.oil = 67; game.sanity = 74;
     game.elapsed = 214;
-    placeListener(game, 6.1, 13.95, false);
+    placeListener(game, 6.35, 14.15, false);
     game.listener.stareTime = 0;
     exploreRect(game, 1, 11, 10, 15);
     exploreRect(game, 11, 17, 20, 22);
@@ -69,9 +69,9 @@ export function applyShot(game, name) {
     game.screen = 'playing';
     game.player.x = 10.6; game.player.y = 9.5;
     game.player.angle = 0.02;
-    game.fuses = 3; game.oil = 48; game.sanity = 58;
+    game.fuses = 3; game.oil = 34; game.sanity = 52;
     game.elapsed = 331;
-    placeListener(game, 14.3, 9.45, true);
+    placeListener(game, 13.85, 9.42, true);
     exploreRect(game, 1, 9, 30, 9);
     exploreRect(game, 1, 11, 10, 15);
     exploreRect(game, 11, 17, 20, 22);
@@ -84,7 +84,8 @@ export function applyShot(game, name) {
     game.player.angle = -0.34;
     game.fuses = 4; game.oil = 31; game.sanity = 46;
     game.elapsed = 447;
-    placeListener(game, 17.9, 12.3, false);
+    placeListener(game, 17.6, 12.35, false);
+    game.player.noise = 0.74; game.player.moving = true; game.player.running = true;
     game.interactLabel = null;
     exploreRect(game, 12, 11, 19, 15);
     exploreRect(game, 1, 11, 10, 15);

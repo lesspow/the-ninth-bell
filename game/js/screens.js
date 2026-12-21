@@ -272,6 +272,33 @@ export function drawEscape(ctx, game, hover) {
   sun.addColorStop(1, 'rgba(255,230,170,0)');
   ctx.fillStyle = sun;
   ctx.fillRect(0, 0, W, H);
+  // the drowned abbey behind you: nave, rose window, bell tower, mist
+  ctx.save();
+  ctx.fillStyle = 'rgba(16,18,22,0.62)';
+  ctx.beginPath(); // nave roofline
+  ctx.moveTo(40, H); ctx.lineTo(40, 540); ctx.lineTo(240, 462); ctx.lineTo(440, 540);
+  ctx.lineTo(440, H); ctx.closePath(); ctx.fill();
+  ctx.fillRect(1010, 380, 104, H - 380); // bell tower
+  ctx.beginPath();
+  ctx.moveTo(996, 380); ctx.lineTo(1062, 282); ctx.lineTo(1128, 380); ctx.closePath(); ctx.fill();
+  ctx.fillRect(1114, 540, 150, H - 540); // east wing
+  ctx.beginPath();
+  ctx.moveTo(1114, 540); ctx.lineTo(1189, 486); ctx.lineTo(1264, 540); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,214,140,0.9)'; // one lit tower window
+  ctx.beginPath(); ctx.roundRect(1048, 412, 28, 48, 14); ctx.fill();
+  ctx.fillStyle = 'rgba(140,175,225,0.75)'; // rose window, cold
+  ctx.beginPath(); ctx.arc(240, 578, 34, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(125,36,48,0.8)';
+  ctx.beginPath(); ctx.arc(240, 578, 20, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(232,201,106,0.9)';
+  ctx.beginPath(); ctx.arc(240, 578, 9, 0, 7); ctx.fill();
+  for (let i = 0; i < 7; i++) { // mist bands
+    ctx.fillStyle = `rgba(220,222,214,${0.025 + (i % 3) * 0.012})`;
+    ctx.beginPath();
+    ctx.ellipse(180 + i * 165, 656 + (i % 2) * 34, 260, 13, 0, 0, 7);
+    ctx.fill();
+  }
+  ctx.restore();
   centred(ctx, 'YOU WALK OUT AT DAWN', 138, '600 58px Georgia, serif', '#f4ead2', 3);
   centred(ctx, 'Behind you, very faintly, a bell counts to eight — and stops.', 180,
     'italic 21px Georgia, serif', 'rgba(244,234,210,0.9)');

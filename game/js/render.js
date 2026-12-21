@@ -101,8 +101,8 @@ export class Renderer {
     const dyn = (screenY - BH * 0.56) / (BH / 2);
     const cone = Math.max(0, 1 - (dxn * dxn * 1.15 + dyn * dyn * 1.5));
     const lampLight = lamp * cone * cone / (1 + distance * distance * 0.05);
-    const ambient = game.lampOn ? 0.13 : 0.075;
-    const shade = clamp(ambient + extraLight + lampLight * 1.55, 0.02, 1.22);
+    const ambient = game.lampOn ? 0.165 : 0.085;
+    const shade = clamp(ambient + extraLight + lampLight * 1.8, 0.02, 1.3);
     return { shade, warm: clamp(lampLight * 2.2 + extraLight, 0, 1) };
   }
 
@@ -114,7 +114,7 @@ export class Renderer {
     const posZ = 0.5 * BH;
     const coneX2 = this.coneX2;
     const lightGrid = this.lightGrid;
-    const ambient = game.lampOn ? 0.13 : 0.075;
+    const ambient = game.lampOn ? 0.165 : 0.085;
     for (let y = 0; y < BH; y++) {
       const p = y - horizon;
       if (Math.abs(p) < 1) continue;
@@ -150,7 +150,7 @@ export class Renderer {
         const ti = (v * 128 + u) * 4;
         const cone = Math.max(0, rowConeBase - coneX2[x]);
         const lampLight = fogLamp * cone * cone;
-        let shade = ambient + tileLight * 0.8 + lampLight * 1.55;
+        let shade = ambient + tileLight * 0.9 + lampLight * 1.8;
         if (!isFloor) shade *= 0.55;
         shade = shade < 0.02 ? 0.02 : shade > 1.22 ? 1.22 : shade;
         const warm = Math.min(1, lampLight * 2.2 + tileLight);
@@ -259,7 +259,7 @@ export class Renderer {
     for (const prop of PROPS) {
       let kind = prop.kind;
       if (kind === 'breaker') kind = game.powerOn ? 'breakerOn' : 'breakerOff';
-      list.push({ kind, x: prop.x, y: prop.y, scale: prop.scale, alpha: 1, glow: kind === 'candles' });
+      list.push({ kind, x: prop.x, y: prop.y, scale: prop.scale, alpha: 1, glow: kind === 'candles' || !!prop.glow, lift: prop.lift || 0 });
     }
     for (const pickup of game.pickups) {
       if (pickup.taken) continue;
@@ -329,9 +329,27 @@ export class Renderer {
       }
       ctx.restore();
 
+      if (sprite.listener && sprite.alpha > 0.2 && game.listener.frozen) {
+        // held in the lantern cone: a trembling ring of light pins it
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const ringR = width * 0.62;
+        const rg = ctx.createRadialGradient(screenX, top + height * 0.42, ringR * 0.2, screenX, top + height * 0.42, ringR);
+        rg.addColorStop(0, 'rgba(255,205,110,0.20)');
+        rg.addColorStop(0.8, 'rgba(255,180,80,0.10)');
+        rg.addColorStop(1, 'rgba(255,180,80,0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.arc(screenX, top + height * 0.42, ringR, 0, 7); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,214,130,0.5)';
+        ctx.lineWidth = Math.max(1.5, height * 0.006);
+        ctx.beginPath();
+        ctx.ellipse(screenX, bottom - height * 0.02, width * 0.46, height * 0.045, 0, 0, 7);
+        ctx.stroke();
+        ctx.restore();
+      }
       if (sprite.listener && sprite.alpha > 0.2) {
         // two amber pinpoints where the eyes should be
-        const eyeY = top + height * 0.08;
+        const eyeY = top + height * 0.088;
         const eyeSpread = width * 0.034;
         const glowR = clamp(height * 0.032, 1.5, 18);
         ctx.save();
@@ -383,6 +401,22 @@ export class Renderer {
       ctx.save();
       ctx.globalAlpha = lamp;
       ctx.fillStyle = this.haloGradient;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    // each room keeps its own colour: chapel gold, cloister cold,
+    // crypt teal, library burgundy, boiler rust
+    const roomTint = {
+      Chapel: 'rgba(255,180,80,0.07)', 'North Cloister': 'rgba(90,150,170,0.09)',
+      'South Cloister': 'rgba(90,150,170,0.09)', 'Flooded Crypt': 'rgba(40,170,165,0.10)',
+      Library: 'rgba(150,50,60,0.08)', 'Boiler Room': 'rgba(230,110,50,0.09)',
+      Dormitory: 'rgba(100,120,180,0.07)', 'Breaker Room': 'rgba(255,200,90,0.05)',
+    }[roomAt(game.player.x, game.player.y)];
+    if (roomTint && game.screen === 'playing') {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = roomTint;
       ctx.fillRect(0, 0, W, H);
       ctx.restore();
     }
@@ -462,7 +496,7 @@ export class Renderer {
     const W = VIEW.width, H = VIEW.height;
 
     // Objective, top-left, with the five fuse sockets.
-    this.panel(22, 20, 372, 92);
+    this.panel(22, 20, 344, 92);
     ctx.textAlign = 'left';
     ctx.font = '600 12px Georgia, serif';
     ctx.fillStyle = PALETTE.amber;
@@ -523,6 +557,24 @@ export class Renderer {
     ctx.font = '12px Georgia, serif';
     ctx.fillStyle = PALETTE.boneDim;
     ctx.fillText(game.muted ? 'Sound off (M)' : 'WASD · mouse · Shift run · C crouch', W - 234, H - 27);
+
+    // Sound made visible: ripples roll out from you when you are loud
+    // enough for it to hear — the hunt, readable at a glance.
+    const loud = clamp(game.player.noise, 0, 1);
+    if (loud > 0.22 && game.screen === 'playing') {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 3; i++) {
+        const phase = (game.time * 0.9 + i / 3) % 1;
+        const rx = 90 + phase * 340 * loud;
+        ctx.strokeStyle = `rgba(255,${loud > 0.6 ? 120 : 190},90,${(1 - phase) * 0.34 * loud})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(W / 2, H - 26, rx, rx * 0.16, 0, Math.PI * 1.08, Math.PI * 1.92);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // Centre dot and interact prompt.
     ctx.fillStyle = 'rgba(216,205,180,0.85)';
@@ -590,7 +642,7 @@ export class Renderer {
   drawCompass(game) {
     const ctx = this.ctx;
     const W = VIEW.width;
-    const cx = W / 2, w = 340;
+    const cx = W / 2, w = 300;
     this.panel(cx - w / 2, 20, w, 58);
     const heading = ((game.player.angle * 180 / Math.PI) % 360 + 360) % 360;
     const points = [[0, 'E'], [45, 'SE'], [90, 'S'], [135, 'SW'], [180, 'W'], [225, 'NW'], [270, 'N'], [315, 'NE']];
@@ -625,7 +677,7 @@ export class Renderer {
 
   drawMinimap(game) {
     const ctx = this.ctx;
-    const scale = 5.4;
+    const scale = 4.6;
     const w = MAP_W * scale, h = MAP_H * scale;
     const x0 = VIEW.width - w - 22, y0 = 20;
     this.panel(x0 - 10, y0 - 10, w + 20, h + 34);

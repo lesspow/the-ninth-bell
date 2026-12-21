@@ -443,7 +443,7 @@ function paintAltar(ctx, w, h, rng) {
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(w * fx, h * 0.3, 30, 0, 7); ctx.fill();
   }
-  ctx.fillStyle = '#d8cdb4'; // open book
+  ctx.fillStyle = '#8d8471'; // open book
   ctx.beginPath();
   ctx.moveTo(w * 0.5, h * 0.42); ctx.lineTo(w * 0.36, h * 0.38);
   ctx.lineTo(w * 0.36, h * 0.46); ctx.lineTo(w * 0.5, h * 0.5);
@@ -848,56 +848,190 @@ function paintNote(ctx, w, h) {
 // much of it the dark gives back.
 function paintListener(ctx, w, h, rng) {
   const cx = w / 2;
-  // tattered robe, wider at the hem, eaten at the edges
-  const g = ctx.createLinearGradient(cx - w * 0.3, 0, cx + w * 0.3, 0);
-  g.addColorStop(0, '#07080a'); g.addColorStop(0.5, '#1a1d20'); g.addColorStop(1, '#050607');
+  // A drowned ecclesiastical apparition, not a person in a robe:
+  // oversized hood, elongated neck, uneven shoulders, arms too long,
+  // a narrow vertical seam of pale light where the face should be.
+  // Robe with rim light so the silhouette reads in true dark.
+  const g = ctx.createLinearGradient(cx - w * 0.34, 0, cx + w * 0.34, 0);
+  g.addColorStop(0, '#0a0c0e'); g.addColorStop(0.42, '#23272b');
+  g.addColorStop(0.58, '#191d20'); g.addColorStop(1, '#060708');
   ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.moveTo(cx - w * 0.085, h * 0.14);
-  ctx.bezierCurveTo(cx - w * 0.2, h * 0.3, cx - w * 0.24, h * 0.66, cx - w * 0.27, h * 0.99);
-  const teeth = 9;
+  ctx.moveTo(cx - w * 0.10, h * 0.185);            // left shoulder, higher
+  ctx.bezierCurveTo(cx - w * 0.24, h * 0.30, cx - w * 0.27, h * 0.66, cx - w * 0.30, h * 0.99);
+  const teeth = 11;
   for (let i = 0; i <= teeth; i++) {
-    const x = cx - w * 0.27 + (w * 0.54 * i) / teeth;
-    ctx.lineTo(x, h * (i % 2 ? 0.955 : 0.995));
+    const x = cx - w * 0.30 + (w * 0.60 * i) / teeth;
+    ctx.lineTo(x, h * (i % 2 ? 0.945 : 0.995));
   }
-  ctx.bezierCurveTo(cx + w * 0.24, h * 0.66, cx + w * 0.2, h * 0.3, cx + w * 0.085, h * 0.14);
+  ctx.bezierCurveTo(cx + w * 0.26, h * 0.64, cx + w * 0.22, h * 0.34, cx + w * 0.11, h * 0.225); // right shoulder droops
+  ctx.quadraticCurveTo(cx, h * 0.16, cx - w * 0.10, h * 0.185);
   ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(216,205,180,0.045)'; ctx.lineWidth = 2;
+  // rim light: amber from the lantern side, cold teal from the dark
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(240,190,100,0.55)'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx - w * 0.10, h * 0.19);
+  ctx.bezierCurveTo(cx - w * 0.24, h * 0.30, cx - w * 0.27, h * 0.66, cx - w * 0.295, h * 0.97);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(110,180,190,0.34)';
+  ctx.beginPath();
+  ctx.moveTo(cx + w * 0.11, h * 0.23);
+  ctx.bezierCurveTo(cx + w * 0.22, h * 0.36, cx + w * 0.255, h * 0.64, cx + w * 0.295, h * 0.97);
+  ctx.stroke();
+  // stole strips down the chest, water-darkened, frayed gold thread
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = 'rgba(74,26,24,0.85)';
+    ctx.beginPath();
+    ctx.moveTo(cx + side * w * 0.035, h * 0.24);
+    ctx.lineTo(cx + side * w * 0.085, h * 0.25);
+    ctx.lineTo(cx + side * w * 0.115, h * 0.72);
+    ctx.lineTo(cx + side * w * 0.06, h * 0.70);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(224,168,60,0.5)'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx + side * w * 0.06, h * 0.26);
+    ctx.lineTo(cx + side * w * 0.088, h * 0.70);
+    ctx.stroke();
+  }
+  // robe folds
+  ctx.strokeStyle = 'rgba(216,205,180,0.07)'; ctx.lineWidth = 2;
   for (let i = -2; i <= 2; i++) {
     ctx.beginPath();
-    ctx.moveTo(cx + i * w * 0.045, h * 0.24);
-    ctx.quadraticCurveTo(cx + i * w * 0.08, h * 0.62, cx + i * w * 0.1, h * 0.97);
+    ctx.moveTo(cx + i * w * 0.05, h * 0.30);
+    ctx.quadraticCurveTo(cx + i * w * 0.085, h * 0.64, cx + i * w * 0.11, h * 0.97);
     ctx.stroke();
   }
-  // arms: long, jointed wrong, fingers like roots
-  ctx.strokeStyle = '#101214'; ctx.lineCap = 'round';
+  // arms: far too long, hanging past where knees would be,
+  // pale root fingers catching the light
   for (const side of [-1, 1]) {
-    ctx.lineWidth = w * 0.055;
+    const shoulderY = side < 0 ? 0.21 : 0.25;
+    ctx.strokeStyle = '#121518'; ctx.lineWidth = w * 0.062;
     ctx.beginPath();
-    ctx.moveTo(cx + side * w * 0.13, h * 0.22);
-    ctx.quadraticCurveTo(cx + side * w * 0.3, h * 0.44, cx + side * w * 0.27, h * 0.66);
+    ctx.moveTo(cx + side * w * 0.14, h * shoulderY);
+    ctx.quadraticCurveTo(cx + side * w * 0.34, h * 0.48, cx + side * w * 0.30, h * 0.76);
     ctx.stroke();
-    ctx.lineWidth = w * 0.016;
-    for (let f = 0; f < 4; f++) {
-      const fx = cx + side * w * (0.24 + f * 0.022);
+    ctx.strokeStyle = side < 0 ? 'rgba(240,190,100,0.4)' : 'rgba(110,180,190,0.3)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(cx + side * w * 0.17, h * (shoulderY + 0.02));
+    ctx.quadraticCurveTo(cx + side * w * 0.365, h * 0.48, cx + side * w * 0.325, h * 0.75);
+    ctx.stroke();
+    ctx.strokeStyle = '#9a927c'; ctx.lineWidth = w * 0.015;
+    for (let f = 0; f < 5; f++) {
+      const fx = cx + side * w * (0.265 + f * 0.02);
       ctx.beginPath();
-      ctx.moveTo(fx, h * 0.66);
-      ctx.quadraticCurveTo(fx + side * w * 0.012, h * 0.74, fx + (f - 1.5) * w * 0.014, h * (0.79 + (f % 2) * 0.02));
+      ctx.moveTo(fx, h * 0.76);
+      ctx.quadraticCurveTo(fx + side * w * 0.014, h * 0.85, fx + (f - 2) * w * 0.016, h * (0.90 + (f % 2) * 0.025));
       ctx.stroke();
     }
   }
-  // the pale oval
-  const fg = ctx.createRadialGradient(cx - w * 0.02, h * 0.075, 2, cx, h * 0.09, w * 0.11);
-  fg.addColorStop(0, '#cfc6ae'); fg.addColorStop(0.75, '#8b8574'); fg.addColorStop(1, 'rgba(90,84,70,0)');
-  ctx.fillStyle = fg;
-  ctx.beginPath(); ctx.ellipse(cx, h * 0.095, w * 0.074, h * 0.088, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = '#050607'; // eye sockets, and a mouth that is only a seam
-  ctx.beginPath(); ctx.ellipse(cx - w * 0.034, h * 0.08, w * 0.019, h * 0.028, 0, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(cx + w * 0.034, h * 0.08, w * 0.019, h * 0.028, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = 'rgba(5,6,7,0.8)'; ctx.lineWidth = 2.4;
+  // a small tarnished bell at the throat — it is why it listens
+  ctx.fillStyle = '#8a6f34';
   ctx.beginPath();
-  ctx.moveTo(cx - w * 0.026, h * 0.148);
-  ctx.quadraticCurveTo(cx, h * 0.16, cx + w * 0.026, h * 0.148);
+  ctx.moveTo(cx - w * 0.032, h * 0.295);
+  ctx.quadraticCurveTo(cx, h * 0.255, cx + w * 0.032, h * 0.295);
+  ctx.lineTo(cx + w * 0.042, h * 0.325);
+  ctx.lineTo(cx - w * 0.042, h * 0.325);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#c9a24e';
+  ctx.beginPath(); ctx.arc(cx, h * 0.332, w * 0.014, 0, 7); ctx.fill();
+  // oversized hood, empty except for the seam of light
+  const hg = ctx.createRadialGradient(cx, h * 0.10, 4, cx, h * 0.11, w * 0.20);
+  hg.addColorStop(0, '#050607'); hg.addColorStop(0.78, '#101315'); hg.addColorStop(1, '#050607');
+  ctx.fillStyle = hg;
+  ctx.beginPath();
+  ctx.moveTo(cx - w * 0.145, h * 0.235);
+  ctx.bezierCurveTo(cx - w * 0.17, h * 0.06, cx - w * 0.08, h * 0.005, cx, h * 0.002);
+  ctx.bezierCurveTo(cx + w * 0.09, h * 0.008, cx + w * 0.165, h * 0.07, cx + w * 0.14, h * 0.25);
+  ctx.quadraticCurveTo(cx, h * 0.20, cx - w * 0.145, h * 0.235);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(240,190,100,0.35)'; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(cx - w * 0.145, h * 0.235);
+  ctx.bezierCurveTo(cx - w * 0.17, h * 0.06, cx - w * 0.08, h * 0.005, cx, h * 0.002);
+  ctx.stroke();
+  // the pale elongated face: a vertical oval of drowned light,
+  // two black sockets, a mouth that is only a seam
+  const fg = ctx.createRadialGradient(cx, h * 0.105, 2, cx, h * 0.11, w * 0.105);
+  fg.addColorStop(0, '#e8dfc4'); fg.addColorStop(0.62, '#a89d82'); fg.addColorStop(1, 'rgba(90,84,70,0)');
+  ctx.fillStyle = fg;
+  ctx.beginPath(); ctx.ellipse(cx, h * 0.11, w * 0.062, h * 0.098, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#030404';
+  ctx.beginPath(); ctx.ellipse(cx - w * 0.028, h * 0.088, w * 0.016, h * 0.034, 0.12, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx + w * 0.028, h * 0.088, w * 0.016, h * 0.034, -0.12, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(3,4,4,0.9)'; ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(cx, h * 0.125);
+  ctx.quadraticCurveTo(cx + w * 0.006, h * 0.16, cx, h * 0.195);
+  ctx.stroke();
+  void rng;
+}
+
+// Stained-glass rose window: moonlit cobalt, ruby and gold panes
+// in a stone ring — the chapel's one cold light.
+function paintRoseWindow(ctx, w, h, rng) {
+  const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.46;
+  const glow = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, R * 1.25);
+  glow.addColorStop(0, 'rgba(120,160,220,0.18)');
+  glow.addColorStop(1, 'rgba(120,160,220,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(cx, cy, R * 1.25, 0, 7); ctx.fill();
+  const panes = ['#1d3358', '#4e1a22', '#6e551f', '#1d4446', '#29204a', '#57391a'];
+  for (let ring = 0; ring < 3; ring++) {
+    const r0 = R * (0.30 + ring * 0.235), r1 = R * (0.52 + ring * 0.235);
+    const segs = 8 + ring * 4;
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2 + ring * 0.2;
+      const a1 = ((i + 0.92) / segs) * Math.PI * 2 + ring * 0.2;
+      ctx.fillStyle = panes[(i + ring * 2) % panes.length];
+      ctx.beginPath();
+      ctx.arc(cx, cy, r1, a0, a1);
+      ctx.arc(cx, cy, r0, a1, a0, true);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  ctx.fillStyle = '#d8cdb4';
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.27, 0, 7); ctx.fill();
+  ctx.fillStyle = '#7d2430';
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.18, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e8c96a';
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.09, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#2c2822'; ctx.lineWidth = R * 0.07;
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.99, 0, 7); ctx.stroke();
+  ctx.strokeStyle = 'rgba(20,18,14,0.85)'; ctx.lineWidth = 3;
+  for (const rr of [0.30, 0.52, 0.75, 0.99]) {
+    ctx.beginPath(); ctx.arc(cx, cy, R * rr, 0, 7); ctx.stroke();
+  }
+  void rng;
+}
+
+// A hanging abbey bell on its rope, green-bronze and still.
+function paintHangingBell(ctx, w, h, rng) {
+  const cx = w / 2;
+  ctx.strokeStyle = '#4a3d2a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h * 0.30); ctx.stroke();
+  ctx.strokeStyle = '#2e2a24'; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(cx - w * 0.34, h * 0.30); ctx.lineTo(cx + w * 0.34, h * 0.30); ctx.stroke();
+  const g = ctx.createLinearGradient(cx - w * 0.3, 0, cx + w * 0.3, 0);
+  g.addColorStop(0, '#1c1e18'); g.addColorStop(0.38, '#43462f');
+  g.addColorStop(0.55, '#5d5c3a'); g.addColorStop(1, '#161812');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(cx - w * 0.13, h * 0.34);
+  ctx.bezierCurveTo(cx - w * 0.16, h * 0.55, cx - w * 0.24, h * 0.72, cx - w * 0.33, h * 0.84);
+  ctx.lineTo(cx + w * 0.33, h * 0.84);
+  ctx.bezierCurveTo(cx + w * 0.24, h * 0.72, cx + w * 0.16, h * 0.55, cx + w * 0.13, h * 0.34);
+  ctx.quadraticCurveTo(cx, h * 0.28, cx - w * 0.13, h * 0.34);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(12,12,10,0.9)';
+  ctx.beginPath(); ctx.ellipse(cx, h * 0.845, w * 0.33, h * 0.035, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#3a3d2e';
+  ctx.beginPath(); ctx.arc(cx, h * 0.90, w * 0.055, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(232,201,106,0.35)'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(cx - w * 0.20, h * 0.62);
+  ctx.quadraticCurveTo(cx, h * 0.68, cx + w * 0.20, h * 0.62);
   ctx.stroke();
   void rng;
 }
@@ -946,6 +1080,8 @@ export function makeTextures() {
     tonic: sprite(128, 192, paintTonic, 107),
     note: sprite(128, 160, paintNote, 109),
     listener: sprite(256, 512, paintListener, 113),
+    rosewindow: sprite(384, 384, paintRoseWindow, 127),
+    hangingbell: sprite(256, 384, paintHangingBell, 131),
   };
   // film grain tile, tiled over the frame at low alpha
   const grain = canvas(256, 256);

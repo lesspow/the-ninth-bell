@@ -193,6 +193,9 @@ export function findPath(sx, sy, gx, gy, doors, gateOpen) {
 // collision radius in tiles (0 = walk through), `scale` is sprite height.
 export const PROPS = [
   // Chapel: altar, candle stands, pews in two ranks, a bell saint.
+  { kind: 'rosewindow', x: 1.35, y: 13.5, solid: 0, scale: 1.28, lift: 0.5 },
+  { kind: 'hangingbell', x: 4.6, y: 11.55, solid: 0, scale: 0.95, lift: 0.52 },
+  { kind: 'hangingbell', x: 4.6, y: 15.45, solid: 0, scale: 0.95, lift: 0.52 },
   { kind: 'altar', x: 2.2, y: 13.5, solid: 0.55, scale: 0.92 },
   { kind: 'candles', x: 1.7, y: 11.8, solid: 0.18, scale: 0.95 },
   { kind: 'candles', x: 1.7, y: 15.2, solid: 0.18, scale: 0.95 },
@@ -258,6 +261,7 @@ export const PROPS = [
   { kind: 'shelfprop', x: 23.0, y: 19.7, solid: 0.4, scale: 1.1 },
   { kind: 'table', x: 25.4, y: 21.8, solid: 0.48, scale: 0.68 },
   // Cloisters: statues and candle niches so corridors are never bare.
+  { kind: 'hangingbell', x: 16.5, y: 9.5, solid: 0, scale: 0.85, lift: 0.55 },
   { kind: 'statue', x: 8.5, y: 9.5, solid: 0.3, scale: 1.2 },
   { kind: 'statue', x: 23.5, y: 9.5, solid: 0.3, scale: 1.2 },
   { kind: 'candles', x: 3.5, y: 17.5, solid: 0.15, scale: 0.8 },
