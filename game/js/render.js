@@ -9,7 +9,7 @@ import {
   MAP_W, MAP_H, tileAt, TEXTURE_FOR_WALL, TEXTURE_FOR_FLOOR,
   PROPS, LIGHTS, BREAKER, roomAt,
 } from './map.js';
-import { clamp } from './rng.js';
+import { clamp, hash2 } from './rng.js';
 
 const BW = VIEW.bufferWidth;
 const BH = VIEW.bufferHeight;
@@ -127,7 +127,7 @@ export class Renderer {
       const dyn = (y - BH * 0.56) / (BH / 2);
       const rowConeBase = Math.max(0, 1 - dyn * dyn * 1.5);
       const fogLamp = lamp / (1 + rowDistance * rowDistance * 0.05);
-      let lastTx = -999, lastTy = -999, texData = this.ceilingData, tileLight = 0, isFlood = false;
+      let lastTx = -999, lastTy = -999, texData = this.ceilingData, tileLight = 0, isFlood = false, tileVar = 1;
       const rowBase = y * BW;
       for (let x = 0; x < BW; x++) {
         const tx = Math.floor(floorX), ty = Math.floor(floorY);
@@ -140,6 +140,8 @@ export class Renderer {
           }
           tileLight = (tx >= 0 && ty >= 0 && tx < MAP_W && ty < MAP_H)
             ? lightGrid[ty * MAP_W + tx] : 0;
+          // per-tile wear so floors never read as one repeating stamp
+          tileVar = isFloor ? 0.86 + hash2(tx, ty, 41) * 0.26 : 0.94 + hash2(tx, ty, 43) * 0.12;
         }
         let u = Math.floor((floorX - tx) * 127);
         let v = Math.floor((floorY - ty) * 127);
@@ -150,7 +152,7 @@ export class Renderer {
         const ti = (v * 128 + u) * 4;
         const cone = Math.max(0, rowConeBase - coneX2[x]);
         const lampLight = fogLamp * cone * cone;
-        let shade = ambient + tileLight * 0.9 + lampLight * 1.8;
+        let shade = (ambient + tileLight * 0.9 + lampLight * 1.8) * tileVar;
         if (!isFloor) shade *= 0.55;
         shade = shade < 0.02 ? 0.02 : shade > 1.22 ? 1.22 : shade;
         const warm = Math.min(1, lampLight * 2.2 + tileLight);
@@ -314,7 +316,7 @@ export class Renderer {
       const { shade } = this.shadeAt(game, screenX, BH * 0.52, transformY, lamp, candle);
       let brightness = clamp(shade * 1.12, 0.05, 1.25);
       if (sprite.glow) brightness = Math.max(brightness, 0.72);
-      if (sprite.listener) brightness = clamp(brightness, 0.16, 1.05);
+      if (sprite.listener) brightness = clamp(brightness, 0.16, 0.9);
 
       ctx.save();
       ctx.globalAlpha = sprite.alpha;
@@ -335,8 +337,8 @@ export class Renderer {
         ctx.globalCompositeOperation = 'lighter';
         const ringR = width * 0.62;
         const rg = ctx.createRadialGradient(screenX, top + height * 0.42, ringR * 0.2, screenX, top + height * 0.42, ringR);
-        rg.addColorStop(0, 'rgba(255,205,110,0.20)');
-        rg.addColorStop(0.8, 'rgba(255,180,80,0.10)');
+        rg.addColorStop(0, 'rgba(255,205,110,0.05)');
+        rg.addColorStop(0.8, 'rgba(255,180,80,0.025)');
         rg.addColorStop(1, 'rgba(255,180,80,0)');
         ctx.fillStyle = rg;
         ctx.beginPath(); ctx.arc(screenX, top + height * 0.42, ringR, 0, 7); ctx.fill();
@@ -349,13 +351,14 @@ export class Renderer {
       }
       if (sprite.listener && sprite.alpha > 0.2) {
         // two amber pinpoints where the eyes should be
-        const eyeY = top + height * 0.088;
-        const eyeSpread = width * 0.034;
+        const eyeY = top + height * 0.089;
+        const eyeSpread = width * 0.026;
+        const eyeCx = screenX + width * 0.045; // the head tilts
         const glowR = clamp(height * 0.032, 1.5, 18);
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         for (const side of [-1, 1]) {
-          const ex = screenX + side * eyeSpread;
+          const ex = eyeCx + side * eyeSpread;
           const g = ctx.createRadialGradient(ex, eyeY, 0, ex, eyeY, glowR);
           g.addColorStop(0, `rgba(255,190,80,${0.85 * sprite.alpha})`);
           g.addColorStop(1, 'rgba(224,120,40,0)');
@@ -553,10 +556,46 @@ export class Renderer {
     const stance = game.player.crouching ? 'Crouched — near silent'
       : game.player.running ? 'Running — loud'
         : game.player.moving ? 'Walking' : 'Still';
-    ctx.fillText(stance, W - 234, H - 44);
+    ctx.fillText(stance, W - 234, H - 50);
+    // Heartbeat proximity readout: your own pulse is the rangefinder.
+    // It quickens as the Listener closes, slows while your light holds it.
+    const lDist = game.listener.active ? game.listener.distance : 99;
+    const near = clamp(1 - lDist / 11, 0, 1);
+    const frozenCalm = game.listener.frozen ? 0.45 : 1;
+    const beatRate = (0.9 + near * 2.6) * frozenCalm;
+    const beatPhase = (game.time * beatRate) % 1;
+    const pulse = Math.exp(-beatPhase * 6) + 0.55 * Math.exp(-Math.abs(beatPhase - 0.22) * 14);
+    const heartR = 4 + pulse * (2.5 + near * 3.5);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const hg2 = ctx.createRadialGradient(W - 226, H - 34, 0, W - 226, H - 34, heartR * 2.6);
+    const heartCol = near > 0.62 ? '255,90,70' : near > 0.3 ? '255,180,90' : '216,205,180';
+    hg2.addColorStop(0, `rgba(${heartCol},${0.35 + pulse * 0.5})`);
+    hg2.addColorStop(1, `rgba(${heartCol},0)`);
+    ctx.fillStyle = hg2;
+    ctx.beginPath(); ctx.arc(W - 226, H - 34, heartR * 2.6, 0, 7); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = near > 0.62 ? '#ff7a5c' : PALETTE.bone;
+    ctx.beginPath(); ctx.arc(W - 226, H - 34, heartR * 0.55, 0, 7); ctx.fill();
     ctx.font = '12px Georgia, serif';
-    ctx.fillStyle = PALETTE.boneDim;
-    ctx.fillText(game.muted ? 'Sound off (M)' : 'WASD · mouse · Shift run · C crouch', W - 234, H - 27);
+    ctx.fillStyle = near > 0.62 ? '#ff9a7c' : PALETTE.boneDim;
+    const heartText = !game.listener.active ? 'Heartbeat — slow, for now'
+      : game.listener.frozen ? 'Heartbeat — held, while you watch'
+        : lDist < 4 ? 'Heartbeat — IT IS CLOSE'
+          : lDist < 7.5 ? 'Heartbeat — quickening'
+            : 'Heartbeat — slow';
+    ctx.fillText(game.muted ? heartText + ' · sound off' : heartText, W - 210, H - 30);
+    // a tick on the pulse points where it stands, relative to your view
+    if (game.listener.active && lDist < 11) {
+      ctx.save();
+      ctx.translate(W - 226, H - 34);
+      ctx.rotate(game.listener.bearing - Math.PI / 2);
+      ctx.fillStyle = `rgba(${heartCol},0.9)`;
+      ctx.beginPath();
+      ctx.moveTo(0, -heartR - 7); ctx.lineTo(3.4, -heartR - 1); ctx.lineTo(-3.4, -heartR - 1);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
 
     // Sound made visible: ripples roll out from you when you are loud
     // enough for it to hear — the hunt, readable at a glance.
@@ -567,10 +606,10 @@ export class Renderer {
       for (let i = 0; i < 3; i++) {
         const phase = (game.time * 0.9 + i / 3) % 1;
         const rx = 90 + phase * 340 * loud;
-        ctx.strokeStyle = `rgba(255,${loud > 0.6 ? 120 : 190},90,${(1 - phase) * 0.34 * loud})`;
+        ctx.strokeStyle = `rgba(255,${loud > 0.6 ? 120 : 190},90,${(1 - phase) * 0.5 * loud})`;
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.ellipse(W / 2, H - 26, rx, rx * 0.16, 0, Math.PI * 1.08, Math.PI * 1.92);
+        ctx.ellipse(W / 2, H - 34, rx, rx * 0.17, 0, Math.PI * 1.08, Math.PI * 1.92);
         ctx.stroke();
       }
       ctx.restore();

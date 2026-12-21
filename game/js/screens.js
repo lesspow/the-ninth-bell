@@ -83,8 +83,10 @@ export function drawTitle(ctx, game, hover) {
   ctx.restore();
   centred(ctx, 'Escape the drowned abbey before it rings again', 272,
     'italic 22px Georgia, serif', PALETTE.boneDim);
-  centred(ctx, 'Five brass fuses · one breaker · one iron gate · something that listens',
-    306, '16px Georgia, serif', 'rgba(216,205,180,0.75)');
+  centred(ctx, 'IT HEARS YOU · THE LIGHT HOLDS IT · YOUR GAZE BANISHES IT',
+    304, '600 15px Georgia, serif', 'rgba(255,217,138,0.85)', 1);
+  centred(ctx, 'Five brass fuses · one breaker · one iron gate · escape before dawn',
+    330, '15px Georgia, serif', 'rgba(216,205,180,0.7)');
 
   const diff = DIFFICULTIES[game.difficultyKey];
   const specs = [
@@ -272,26 +274,64 @@ export function drawEscape(ctx, game, hover) {
   sun.addColorStop(1, 'rgba(255,230,170,0)');
   ctx.fillStyle = sun;
   ctx.fillRect(0, 0, W, H);
-  // the drowned abbey behind you: nave, rose window, bell tower, mist
+  // the drowned abbey behind you: nave, spires, bell tower, shoreline
   ctx.save();
-  ctx.fillStyle = 'rgba(16,18,22,0.62)';
-  ctx.beginPath(); // nave roofline
-  ctx.moveTo(40, H); ctx.lineTo(40, 540); ctx.lineTo(240, 462); ctx.lineTo(440, 540);
-  ctx.lineTo(440, H); ctx.closePath(); ctx.fill();
-  ctx.fillRect(1010, 380, 104, H - 380); // bell tower
+  // warm dawn band low behind the roofs
+  const band = ctx.createLinearGradient(0, 430, 0, H);
+  band.addColorStop(0, 'rgba(255,190,110,0)');
+  band.addColorStop(0.55, 'rgba(255,190,110,0.20)');
+  band.addColorStop(1, 'rgba(255,170,90,0.05)');
+  ctx.fillStyle = band;
+  ctx.fillRect(0, 430, W, H - 430);
+  ctx.fillStyle = 'rgba(13,15,19,0.78)';
+  ctx.beginPath(); // nave with a steep roof and cross finial
+  ctx.moveTo(30, H); ctx.lineTo(30, 548); ctx.lineTo(238, 452); ctx.lineTo(446, 548);
+  ctx.lineTo(446, H); ctx.closePath(); ctx.fill();
+  ctx.fillRect(235, 420, 5, 34); ctx.fillRect(226, 432, 23, 5);
+  for (const sx of [70, 406]) { // corner pinnacles
+    ctx.beginPath();
+    ctx.moveTo(sx - 13, 560); ctx.lineTo(sx, 492); ctx.lineTo(sx + 13, 560);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.fillRect(1006, 392, 112, H - 392); // bell tower
+  for (let i = 0; i < 5; i++) ctx.fillRect(1006 + i * 24, 378, 14, 16); // battlements
+  ctx.beginPath(); // spire
+  ctx.moveTo(1000, 392); ctx.lineTo(1062, 262); ctx.lineTo(1124, 392); ctx.closePath(); ctx.fill();
+  ctx.fillRect(1060, 232, 4, 32); ctx.fillRect(1052, 242, 20, 4);
+  ctx.fillRect(1118, 548, 150, H - 548); // east wing
   ctx.beginPath();
-  ctx.moveTo(996, 380); ctx.lineTo(1062, 282); ctx.lineTo(1128, 380); ctx.closePath(); ctx.fill();
-  ctx.fillRect(1114, 540, 150, H - 540); // east wing
+  ctx.moveTo(1118, 548); ctx.lineTo(1193, 490); ctx.lineTo(1268, 548); ctx.closePath(); ctx.fill();
+  // arched windows, most dark, one still lit in the tower
+  ctx.fillStyle = 'rgba(255,214,140,0.92)';
+  ctx.beginPath(); ctx.roundRect(1047, 420, 30, 56, 15); ctx.fill();
+  ctx.fillStyle = 'rgba(10,12,15,0.9)';
+  ctx.fillRect(1060, 420, 4, 56);
+  ctx.fillStyle = 'rgba(120,150,175,0.34)';
+  for (const wx of [96, 150, 326, 380, 1150, 1212]) {
+    ctx.beginPath(); ctx.roundRect(wx, 586, 20, 52, 10); ctx.fill();
+  }
+  // rose window, cold and leaded — not a target
+  ctx.fillStyle = 'rgba(38,54,78,0.85)';
+  ctx.beginPath(); ctx.arc(238, 576, 36, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(8,9,11,0.9)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(238, 576, 36, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.arc(238, 576, 19, 0, 7); ctx.stroke();
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(238 + Math.cos(a) * 10, 576 + Math.sin(a) * 10);
+    ctx.lineTo(238 + Math.cos(a) * 36, 576 + Math.sin(a) * 36);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(150,124,70,0.8)';
+  ctx.beginPath(); ctx.arc(238, 576, 7, 0, 7); ctx.fill();
+  // flooded shoreline in the foreground
+  ctx.fillStyle = 'rgba(8,11,13,0.85)';
   ctx.beginPath();
-  ctx.moveTo(1114, 540); ctx.lineTo(1189, 486); ctx.lineTo(1264, 540); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = 'rgba(255,214,140,0.9)'; // one lit tower window
-  ctx.beginPath(); ctx.roundRect(1048, 412, 28, 48, 14); ctx.fill();
-  ctx.fillStyle = 'rgba(140,175,225,0.75)'; // rose window, cold
-  ctx.beginPath(); ctx.arc(240, 578, 34, 0, 7); ctx.fill();
-  ctx.fillStyle = 'rgba(125,36,48,0.8)';
-  ctx.beginPath(); ctx.arc(240, 578, 20, 0, 7); ctx.fill();
-  ctx.fillStyle = 'rgba(232,201,106,0.9)';
-  ctx.beginPath(); ctx.arc(240, 578, 9, 0, 7); ctx.fill();
+  ctx.moveTo(0, H); ctx.lineTo(0, 686);
+  ctx.quadraticCurveTo(320, 668, 640, 682);
+  ctx.quadraticCurveTo(960, 696, W, 678);
+  ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
   for (let i = 0; i < 7; i++) { // mist bands
     ctx.fillStyle = `rgba(220,222,214,${0.025 + (i % 3) * 0.012})`;
     ctx.beginPath();

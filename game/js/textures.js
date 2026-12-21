@@ -848,123 +848,178 @@ function paintNote(ctx, w, h) {
 // much of it the dark gives back.
 function paintListener(ctx, w, h, rng) {
   const cx = w / 2;
-  // A drowned ecclesiastical apparition, not a person in a robe:
-  // oversized hood, elongated neck, uneven shoulders, arms too long,
-  // a narrow vertical seam of pale light where the face should be.
-  // Robe with rim light so the silhouette reads in true dark.
+  // v3: less nun, more drowned thing. The head tilts at a wrong angle
+  // inside a pointed, asymmetric hood; one shoulder is hunched high,
+  // the other slumped; one arm reaches a little too far toward you.
+  // The stole is water-black now, barely a memory of red.
+  const tilt = w * 0.045; // head centre offset — it listens sideways
+
+  // tattered shroud strands behind the robe, longest at the edges
+  ctx.strokeStyle = 'rgba(10,13,15,0.9)'; ctx.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const fx = cx + (i - 4) * w * 0.075;
+    ctx.lineWidth = w * (0.028 - Math.abs(i - 4) * 0.003);
+    ctx.beginPath();
+    ctx.moveTo(fx, h * 0.30);
+    ctx.quadraticCurveTo(fx + (i - 4) * w * 0.02, h * 0.68,
+      fx + (i - 4) * w * 0.035, h * (0.96 + (i % 3) * 0.015));
+    ctx.stroke();
+  }
+
+  // robe: narrow hunched top, ragged bell of a hem
   const g = ctx.createLinearGradient(cx - w * 0.34, 0, cx + w * 0.34, 0);
-  g.addColorStop(0, '#0a0c0e'); g.addColorStop(0.42, '#23272b');
-  g.addColorStop(0.58, '#191d20'); g.addColorStop(1, '#060708');
+  g.addColorStop(0, '#050607'); g.addColorStop(0.40, '#15181d');
+  g.addColorStop(0.58, '#0d1013'); g.addColorStop(1, '#030404');
   ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.moveTo(cx - w * 0.10, h * 0.185);            // left shoulder, higher
-  ctx.bezierCurveTo(cx - w * 0.24, h * 0.30, cx - w * 0.27, h * 0.66, cx - w * 0.30, h * 0.99);
-  const teeth = 11;
+  ctx.moveTo(cx - w * 0.09, h * 0.175);            // left shoulder hunched high
+  ctx.bezierCurveTo(cx - w * 0.23, h * 0.28, cx - w * 0.26, h * 0.64, cx - w * 0.32, h * 0.99);
+  const teeth = 13;
   for (let i = 0; i <= teeth; i++) {
-    const x = cx - w * 0.30 + (w * 0.60 * i) / teeth;
-    ctx.lineTo(x, h * (i % 2 ? 0.945 : 0.995));
+    const x = cx - w * 0.32 + (w * 0.64 * i) / teeth;
+    ctx.lineTo(x, h * (i % 2 ? 0.925 + (i % 3) * 0.012 : 0.998));
   }
-  ctx.bezierCurveTo(cx + w * 0.26, h * 0.64, cx + w * 0.22, h * 0.34, cx + w * 0.11, h * 0.225); // right shoulder droops
-  ctx.quadraticCurveTo(cx, h * 0.16, cx - w * 0.10, h * 0.185);
+  ctx.bezierCurveTo(cx + w * 0.27, h * 0.62, cx + w * 0.21, h * 0.36, cx + w * 0.12, h * 0.26); // right side slumps
+  ctx.quadraticCurveTo(cx + tilt, h * 0.17, cx - w * 0.09, h * 0.175);
   ctx.closePath(); ctx.fill();
-  // rim light: amber from the lantern side, cold teal from the dark
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(240,190,100,0.55)'; ctx.lineWidth = 3;
+
+  // wet sheen: vertical drips catching lantern light
+  ctx.strokeStyle = 'rgba(190,205,200,0.045)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 7; i++) {
+    const fx = cx + (i - 3) * w * 0.07 + (i % 2) * 4;
+    ctx.beginPath();
+    ctx.moveTo(fx, h * (0.34 + (i % 3) * 0.08));
+    ctx.quadraticCurveTo(fx + 3, h * 0.66, fx - 2, h * (0.88 + (i % 2) * 0.07));
+    ctx.stroke();
+  }
+  // rim light: amber lantern side, cold teal dark side
+  ctx.strokeStyle = 'rgba(240,190,100,0.6)'; ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(cx - w * 0.10, h * 0.19);
-  ctx.bezierCurveTo(cx - w * 0.24, h * 0.30, cx - w * 0.27, h * 0.66, cx - w * 0.295, h * 0.97);
+  ctx.moveTo(cx - w * 0.09, h * 0.18);
+  ctx.bezierCurveTo(cx - w * 0.23, h * 0.28, cx - w * 0.26, h * 0.64, cx - w * 0.315, h * 0.97);
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(110,180,190,0.34)';
+  ctx.strokeStyle = 'rgba(110,180,190,0.38)';
   ctx.beginPath();
-  ctx.moveTo(cx + w * 0.11, h * 0.23);
-  ctx.bezierCurveTo(cx + w * 0.22, h * 0.36, cx + w * 0.255, h * 0.64, cx + w * 0.295, h * 0.97);
+  ctx.moveTo(cx + w * 0.12, h * 0.26);
+  ctx.bezierCurveTo(cx + w * 0.21, h * 0.38, cx + w * 0.265, h * 0.64, cx + w * 0.315, h * 0.97);
   ctx.stroke();
-  // stole strips down the chest, water-darkened, frayed gold thread
+
+  // stole: water-black strips, uneven lengths, frayed ends, dull thread
   for (const side of [-1, 1]) {
-    ctx.fillStyle = 'rgba(74,26,24,0.85)';
+    const len = side < 0 ? 0.78 : 0.63;
+    ctx.fillStyle = 'rgba(38,16,15,0.92)';
     ctx.beginPath();
-    ctx.moveTo(cx + side * w * 0.035, h * 0.24);
-    ctx.lineTo(cx + side * w * 0.085, h * 0.25);
-    ctx.lineTo(cx + side * w * 0.115, h * 0.72);
-    ctx.lineTo(cx + side * w * 0.06, h * 0.70);
+    ctx.moveTo(cx + side * w * 0.030, h * 0.235);
+    ctx.lineTo(cx + side * w * 0.072, h * 0.245);
+    ctx.lineTo(cx + side * w * 0.098, h * len);
+    ctx.lineTo(cx + side * w * 0.078, h * (len - 0.035));
+    ctx.lineTo(cx + side * w * 0.058, h * len);
+    ctx.lineTo(cx + side * w * 0.046, h * (len - 0.03));
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(224,168,60,0.5)'; ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(190,150,70,0.32)'; ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(cx + side * w * 0.06, h * 0.26);
-    ctx.lineTo(cx + side * w * 0.088, h * 0.70);
+    ctx.moveTo(cx + side * w * 0.051, h * 0.255);
+    ctx.lineTo(cx + side * w * 0.072, h * (len - 0.04));
     ctx.stroke();
   }
   // robe folds
-  ctx.strokeStyle = 'rgba(216,205,180,0.07)'; ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(216,205,180,0.06)'; ctx.lineWidth = 2;
   for (let i = -2; i <= 2; i++) {
     ctx.beginPath();
     ctx.moveTo(cx + i * w * 0.05, h * 0.30);
-    ctx.quadraticCurveTo(cx + i * w * 0.085, h * 0.64, cx + i * w * 0.11, h * 0.97);
+    ctx.quadraticCurveTo(cx + i * w * 0.085, h * 0.64, cx + i * w * 0.115, h * 0.97);
     ctx.stroke();
   }
-  // arms: far too long, hanging past where knees would be,
-  // pale root fingers catching the light
-  for (const side of [-1, 1]) {
-    const shoulderY = side < 0 ? 0.21 : 0.25;
-    ctx.strokeStyle = '#121518'; ctx.lineWidth = w * 0.062;
+
+  // arms: the left reaches toward you, hand open and too low;
+  // the right hangs slack. Fingers long, thin, uneven.
+  const arms = [
+    { side: -1, shoulderY: 0.20, reach: 0.40, handY: 0.80, spread: 1.25 },
+    { side: 1, shoulderY: 0.27, reach: 0.30, handY: 0.74, spread: 0.9 },
+  ];
+  for (const arm of arms) {
+    const { side } = arm;
+    ctx.strokeStyle = '#0e1114'; ctx.lineWidth = w * 0.058;
     ctx.beginPath();
-    ctx.moveTo(cx + side * w * 0.14, h * shoulderY);
-    ctx.quadraticCurveTo(cx + side * w * 0.34, h * 0.48, cx + side * w * 0.30, h * 0.76);
+    ctx.moveTo(cx + side * w * 0.13, h * arm.shoulderY);
+    ctx.quadraticCurveTo(cx + side * w * (arm.reach + 0.03), h * 0.48,
+      cx + side * w * arm.reach, h * arm.handY);
     ctx.stroke();
-    ctx.strokeStyle = side < 0 ? 'rgba(240,190,100,0.4)' : 'rgba(110,180,190,0.3)';
+    ctx.strokeStyle = side < 0 ? 'rgba(240,190,100,0.45)' : 'rgba(110,180,190,0.3)';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(cx + side * w * 0.17, h * (shoulderY + 0.02));
-    ctx.quadraticCurveTo(cx + side * w * 0.365, h * 0.48, cx + side * w * 0.325, h * 0.75);
+    ctx.moveTo(cx + side * w * 0.16, h * (arm.shoulderY + 0.02));
+    ctx.quadraticCurveTo(cx + side * w * (arm.reach + 0.065), h * 0.48,
+      cx + side * w * (arm.reach + 0.028), h * (arm.handY - 0.01));
     ctx.stroke();
-    ctx.strokeStyle = '#9a927c'; ctx.lineWidth = w * 0.015;
+    ctx.strokeStyle = '#776f5c'; ctx.lineWidth = w * 0.011;
     for (let f = 0; f < 5; f++) {
-      const fx = cx + side * w * (0.265 + f * 0.02);
+      const fx = cx + side * w * (arm.reach - 0.035 + f * 0.02 * arm.spread);
+      const flen = 0.11 + ((f * 37) % 5) * 0.016;
       ctx.beginPath();
-      ctx.moveTo(fx, h * 0.76);
-      ctx.quadraticCurveTo(fx + side * w * 0.014, h * 0.85, fx + (f - 2) * w * 0.016, h * (0.90 + (f % 2) * 0.025));
+      ctx.moveTo(fx, h * arm.handY);
+      ctx.quadraticCurveTo(fx + side * w * 0.02 * arm.spread, h * (arm.handY + flen * 0.55),
+        fx + (f - 2) * w * 0.022 * arm.spread, h * (arm.handY + flen));
       ctx.stroke();
     }
   }
-  // a small tarnished bell at the throat — it is why it listens
-  ctx.fillStyle = '#8a6f34';
+
+  // throat bell, tarnished, hanging crooked
+  ctx.save();
+  ctx.translate(cx + tilt * 0.5, h * 0.30);
+  ctx.rotate(0.16);
+  const bg = ctx.createLinearGradient(-w * 0.05, 0, w * 0.05, 0);
+  bg.addColorStop(0, '#4a3a1c'); bg.addColorStop(0.42, '#c9a24e');
+  bg.addColorStop(0.62, '#8a6f34'); bg.addColorStop(1, '#33270f');
+  ctx.fillStyle = bg;
   ctx.beginPath();
-  ctx.moveTo(cx - w * 0.032, h * 0.295);
-  ctx.quadraticCurveTo(cx, h * 0.255, cx + w * 0.032, h * 0.295);
-  ctx.lineTo(cx + w * 0.042, h * 0.325);
-  ctx.lineTo(cx - w * 0.042, h * 0.325);
+  ctx.moveTo(-w * 0.046, 0);
+  ctx.quadraticCurveTo(0, -h * 0.058, w * 0.046, 0);
+  ctx.lineTo(w * 0.064, h * 0.046);
+  ctx.lineTo(-w * 0.064, h * 0.046);
   ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#c9a24e';
-  ctx.beginPath(); ctx.arc(cx, h * 0.332, w * 0.014, 0, 7); ctx.fill();
-  // oversized hood, empty except for the seam of light
-  const hg = ctx.createRadialGradient(cx, h * 0.10, 4, cx, h * 0.11, w * 0.20);
-  hg.addColorStop(0, '#050607'); hg.addColorStop(0.78, '#101315'); hg.addColorStop(1, '#050607');
+  ctx.fillStyle = 'rgba(255,230,160,0.85)';
+  ctx.fillRect(-w * 0.02, -h * 0.03, w * 0.012, h * 0.062);
+  ctx.fillStyle = '#e8c96a';
+  ctx.beginPath(); ctx.arc(w * 0.014, h * 0.056, w * 0.02, 0, 7); ctx.fill();
+  ctx.restore();
+
+  // pointed hood, leaning with the head; nothing inside but the seam
+  const hx = cx + tilt;
+  const hg = ctx.createRadialGradient(hx, h * 0.10, 4, hx, h * 0.11, w * 0.20);
+  hg.addColorStop(0, '#030405'); hg.addColorStop(0.78, '#0d1013'); hg.addColorStop(1, '#030405');
   ctx.fillStyle = hg;
   ctx.beginPath();
-  ctx.moveTo(cx - w * 0.145, h * 0.235);
-  ctx.bezierCurveTo(cx - w * 0.17, h * 0.06, cx - w * 0.08, h * 0.005, cx, h * 0.002);
-  ctx.bezierCurveTo(cx + w * 0.09, h * 0.008, cx + w * 0.165, h * 0.07, cx + w * 0.14, h * 0.25);
-  ctx.quadraticCurveTo(cx, h * 0.20, cx - w * 0.145, h * 0.235);
+  ctx.moveTo(hx - w * 0.15, h * 0.24);
+  ctx.bezierCurveTo(hx - w * 0.185, h * 0.07, hx - w * 0.10, h * 0.012, hx + w * 0.015, h * 0.0);
+  ctx.bezierCurveTo(hx + w * 0.10, h * 0.02, hx + w * 0.17, h * 0.08, hx + w * 0.145, h * 0.255);
+  ctx.quadraticCurveTo(hx, h * 0.205, hx - w * 0.15, h * 0.24);
   ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(240,190,100,0.35)'; ctx.lineWidth = 2.4;
+  ctx.strokeStyle = 'rgba(240,190,100,0.4)'; ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.moveTo(cx - w * 0.145, h * 0.235);
-  ctx.bezierCurveTo(cx - w * 0.17, h * 0.06, cx - w * 0.08, h * 0.005, cx, h * 0.002);
+  ctx.moveTo(hx - w * 0.15, h * 0.24);
+  ctx.bezierCurveTo(hx - w * 0.185, h * 0.07, hx - w * 0.10, h * 0.012, hx + w * 0.015, h * 0.0);
   ctx.stroke();
-  // the pale elongated face: a vertical oval of drowned light,
-  // two black sockets, a mouth that is only a seam
-  const fg = ctx.createRadialGradient(cx, h * 0.105, 2, cx, h * 0.11, w * 0.105);
-  fg.addColorStop(0, '#e8dfc4'); fg.addColorStop(0.62, '#a89d82'); fg.addColorStop(1, 'rgba(90,84,70,0)');
+
+  // the face: a longer, narrower oval of drowned light, tilted;
+  // sockets too tall, mouth a seam that runs too far down
+  ctx.save();
+  ctx.translate(hx, h * 0.115);
+  ctx.rotate(0.10);
+  const fg = ctx.createRadialGradient(0, 0, 2, 0, 0, w * 0.10);
+  fg.addColorStop(0, '#e6dcc0'); fg.addColorStop(0.6, '#9d9276');
+  fg.addColorStop(1, 'rgba(84,78,64,0)');
   ctx.fillStyle = fg;
-  ctx.beginPath(); ctx.ellipse(cx, h * 0.11, w * 0.062, h * 0.098, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = '#030404';
-  ctx.beginPath(); ctx.ellipse(cx - w * 0.028, h * 0.088, w * 0.016, h * 0.034, 0.12, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(cx + w * 0.028, h * 0.088, w * 0.016, h * 0.034, -0.12, 0, 7); ctx.fill();
-  ctx.strokeStyle = 'rgba(3,4,4,0.9)'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.ellipse(0, 0, w * 0.052, h * 0.108, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#020303';
+  ctx.beginPath(); ctx.ellipse(-w * 0.024, -h * 0.026, w * 0.014, h * 0.040, 0.10, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(w * 0.024, -h * 0.020, w * 0.014, h * 0.040, -0.10, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(2,3,3,0.92)'; ctx.lineWidth = 2.6;
   ctx.beginPath();
-  ctx.moveTo(cx, h * 0.125);
-  ctx.quadraticCurveTo(cx + w * 0.006, h * 0.16, cx, h * 0.195);
+  ctx.moveTo(0, h * 0.018);
+  ctx.quadraticCurveTo(w * 0.008, h * 0.062, -w * 0.004, h * 0.098);
   ctx.stroke();
+  ctx.restore();
   void rng;
 }
 
@@ -977,7 +1032,7 @@ function paintRoseWindow(ctx, w, h, rng) {
   glow.addColorStop(1, 'rgba(120,160,220,0)');
   ctx.fillStyle = glow;
   ctx.beginPath(); ctx.arc(cx, cy, R * 1.25, 0, 7); ctx.fill();
-  const panes = ['#1d3358', '#4e1a22', '#6e551f', '#1d4446', '#29204a', '#57391a'];
+  const panes = ['#101e30', '#281218', '#372d18', '#122625', '#16142a', '#2e2412'];
   for (let ring = 0; ring < 3; ring++) {
     const r0 = R * (0.30 + ring * 0.235), r1 = R * (0.52 + ring * 0.235);
     const segs = 8 + ring * 4;
@@ -991,12 +1046,21 @@ function paintRoseWindow(ctx, w, h, rng) {
       ctx.closePath(); ctx.fill();
     }
   }
-  ctx.fillStyle = '#d8cdb4';
+  ctx.fillStyle = '#5d6a72';
   ctx.beginPath(); ctx.arc(cx, cy, R * 0.27, 0, 7); ctx.fill();
-  ctx.fillStyle = '#7d2430';
-  ctx.beginPath(); ctx.arc(cx, cy, R * 0.18, 0, 7); ctx.fill();
-  ctx.fillStyle = '#e8c96a';
-  ctx.beginPath(); ctx.arc(cx, cy, R * 0.09, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2c3438';
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.19, 0, 7); ctx.fill();
+  ctx.fillStyle = '#8a7a4a';
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.08, 0, 7); ctx.fill();
+  // lead spokes over the panes
+  ctx.strokeStyle = 'rgba(12,12,12,0.8)'; ctx.lineWidth = 3;
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.2;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * R * 0.27, cy + Math.sin(a) * R * 0.27);
+    ctx.lineTo(cx + Math.cos(a) * R * 0.99, cy + Math.sin(a) * R * 0.99);
+    ctx.stroke();
+  }
   ctx.strokeStyle = '#2c2822'; ctx.lineWidth = R * 0.07;
   ctx.beginPath(); ctx.arc(cx, cy, R * 0.99, 0, 7); ctx.stroke();
   ctx.strokeStyle = 'rgba(20,18,14,0.85)'; ctx.lineWidth = 3;

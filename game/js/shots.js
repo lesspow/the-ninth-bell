@@ -36,6 +36,10 @@ function placeListener(game, x, y, frozen) {
   listener.seen = true;
   listener.frozen = frozen;
   listener.stareTime = frozen ? 0.9 : 0;
+  let b = Math.atan2(y - game.player.y, x - game.player.x) - game.player.angle;
+  while (b > Math.PI) b -= Math.PI * 2;
+  while (b < -Math.PI) b += Math.PI * 2;
+  listener.bearing = b;
 }
 
 export const SHOT_NAMES = ['cover', 'listener', 'crypt', 'escape', 'title', 'death'];
@@ -53,17 +57,17 @@ export function applyShot(game, name) {
     // The chapel from the east door: altar, candles, pews — and it,
     // half-seen in the dark between the ranks.
     game.screen = 'playing';
-    game.player.x = 10.1; game.player.y = 13.5;
-    game.player.angle = Math.PI + 0.06;
-    game.fuses = 2; game.oil = 67; game.sanity = 74;
+    game.player.x = 9.3; game.player.y = 13.15;
+    game.player.angle = 3.02;
+    game.fuses = 2; game.oil = 58; game.sanity = 71;
     game.elapsed = 214;
-    placeListener(game, 6.35, 14.15, false);
+    placeListener(game, 6.05, 13.95, false);
     game.listener.stareTime = 0;
     exploreRect(game, 1, 11, 10, 15);
     exploreRect(game, 11, 17, 20, 22);
     exploreRect(game, 1, 17, 30, 17);
     openDoorsNear(game, 10.5, 13.5, 2);
-    game.banner = { title: 'FUSE 2 OF 5', sub: 'The bell tolls somewhere above you', until: game.time + 99 };
+    game.toast = { text: 'It has heard you. Do not run.', until: game.time + 99 };
   } else if (name === 'listener') {
     // The north cloister: caught in the lantern cone, unable to move.
     game.screen = 'playing';
@@ -84,7 +88,7 @@ export function applyShot(game, name) {
     game.player.angle = -0.34;
     game.fuses = 4; game.oil = 31; game.sanity = 46;
     game.elapsed = 447;
-    placeListener(game, 17.6, 12.35, false);
+    placeListener(game, 16.85, 12.55, false);
     game.player.noise = 0.74; game.player.moving = true; game.player.running = true;
     game.interactLabel = null;
     exploreRect(game, 12, 11, 19, 15);

@@ -19,8 +19,8 @@ export const PALETTE = {
   amberBright: '#ffd98a',
   blood: '#8e2f26',     // used only for danger readouts
   teal: '#33565a',      // floodwater and moonlight
-  panel: 'rgba(8,10,14,0.72)',
-  panelEdge: 'rgba(216,205,180,0.28)',
+  panel: 'rgba(8,10,14,0.56)',
+  panelEdge: 'rgba(216,205,180,0.20)',
 };
 
 export const PLAYER = {
